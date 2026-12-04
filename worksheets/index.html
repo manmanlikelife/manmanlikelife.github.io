@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>慢慢小鎮 電子學習單</title>
+<style>
+/* VOICE: warm, calm, made for a child's finger and a parent's glance
+   IDEA: a worksheet on the table, filled in with a red crayon
+   PICTURE: the worksheet itself, full width, marks drawn on top
+   COLOUR and TYPE: cream paper, cocoa ink, sunny yellow action, leaf green for right
+   LAYOUT: home = worksheet list; sheet = paper on top, buttons under, answers below */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3e2,#1f1a15);--ink:light-dark(#4a2c14,#f4e8d4);--soft:light-dark(#8a6a4c,#c9b394);--card:light-dark(#ffffff,#2b241d);--line:light-dark(#e8d8bd,#3d3328);--sun:#ffc21a;--sky:light-dark(#3d8fe0,#7ab6f0);--leaf:#5cb531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:48px;border-radius:999px}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 48px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:0}
+.sub{color:var(--soft);margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:56px;height:56px;flex:none;border-radius:18px;background:var(--sun);display:grid;place-items:center;font-size:26px;font-weight:800;color:#4a2c14}
+.cat{margin:26px 0 10px;font-size:15px;color:var(--soft);font-weight:700}
+.theme{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
+.deck{display:flex;gap:12px;align-items:center;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px;min-height:88px}
+.deck:hover{border-color:var(--sun)}
+.deck img{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:12px;flex:none;background:#fff}
+.deck b{display:block;font-size:17px}
+.deck small{color:var(--soft);font-size:14px}
+</style>
+<main class="wrap" id="home">
+  <div class="top">
+    <div class="logo">慢</div>
+    <div><h1>慢慢小鎮 電子學習單</h1><p class="sub">不用列印，直接在手機或平板上點選作答</p></div>
+  </div>
+  <div class="cat">生活自理</div>
+  <section class="theme"><h2>Nomi 幫媽媽晾衣服</h2>
+    <div class="decks" id="wslist"></div></section>
+</main>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{background:var(--card);border:2px solid var(--line);padding:0 18px;flex:none}
+.bar h2{flex:1;font-size:19px}
+.hint{text-align:center;color:var(--soft);font-size:15px;margin:0 0 12px}
+.paper{position:relative;max-width:620px;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(74,44,20,.18);background:#fff}
+.paper img{display:block;width:100%;height:auto}
+.paper svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus{outline:none}.hit:focus-visible{stroke:var(--sky);stroke-width:6}
+.mark{fill:none;stroke:#e8453c;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sel{fill:rgba(61,143,224,.25);stroke:var(--sky);stroke-width:6;pointer-events:none}
+.ok{fill:#5cb531;pointer-events:none}.no{fill:#ff8a1f;pointer-events:none}
+.okt{fill:#fff;font:800 34px system-ui;pointer-events:none}
+.result{text-align:center;font-size:20px;font-weight:800;min-height:30px;margin:14px 0 0}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.next{background:var(--sun);color:#4a2c14;font-size:20px;font-weight:800;padding:0 34px;min-height:58px;box-shadow:0 4px 0 #d99a00}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 #d99a00}
+.ghost{background:var(--card);border:2px solid var(--line);padding:0 20px}
+.answers{margin-top:26px;border-top:2px dashed var(--line);padding-top:18px}
+.answers h3{margin:0 0 4px;font-size:19px}
+.answers img{display:block;width:100%;max-width:620px;margin:14px auto 0;border-radius:16px;box-shadow:0 6px 18px rgba(74,44,20,.14)}
+.answers img.wide{max-width:100%}
+</style>
+<main class="wrap" id="sheet" hidden>
+  <div class="bar">
+    <button class="back" id="wsback">← 回首頁</button>
+    <h2 id="wstitle"></h2>
+  </div>
+  <p class="hint" id="wshint"></p>
+  <div class="paper"><img id="wsimg" alt=""><svg id="wssvg" viewBox="0 0 1024 1536" aria-label="作答區"></svg></div>
+  <p class="result" id="wsres" aria-live="polite"></p>
+  <div class="btns">
+    <button class="next" id="wscheck">對答案</button>
+    <button class="ghost" id="wsans">看解答（給家長）</button>
+    <button class="ghost" id="wsreset">重新作答</button>
+  </div>
+  <section class="answers" id="answers" hidden>
+    <h3>解答（給家長）</h3>
+    <p class="sub">建議先讓孩子自己完成，再一起看解答。</p>
+    <div id="ansimgs"></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const WS=[
+ {id:'b1',title:'B-1 口袋小偵探',desc:'圈出口袋裡的東西＋連連看',img:'ws/b1.jpg',
+  hint:'① 點口袋裡不能一起洗的東西，把它圈起來。② 連連看：先點左邊的點，再點右邊的點。',
+  circles:[[285,460,70],[640,478,62],[822,478,60],[172,748,82],[645,782,62],[815,785,68]],
+  left:[[340,1118],[340,1253],[340,1392]],right:[[632,1120],[632,1253],[632,1395]],match:[2,0,1],
+  answers:[]},
+ {id:'b2',title:'B-2 對對錯錯',desc:'做得對圈○，不對圈✕',img:'ws/b2.jpg',
+  hint:'每一格看看小熊做得對不對，點 ○ 或 ✕。',
+  pick:[[[217,550],[330,550]],[[710,550],[822,550]],[[220,832],[336,832]],[[710,832],[822,832]],
+        [[217,1108],[330,1108]],[[710,1108],[822,1108]],[[217,1418],[330,1418]],[[708,1418],[820,1418]]],
+  ans:[1,0,1,0,1,0,1,0],style:'ring',
+  answers:[['ws/b2_ans.jpg',''],['ws/b2_explain.jpg','wide']]},
+ {id:'b3',title:'B-3 晾衣服小技巧',desc:'哪一個晾得對？打✓',img:'ws/b3.jpg',
+  hint:'每一排選出晾得對的那一個，點下面的圓圈打 ✓。',
+  pick:[[[490,530],[828,530]],[[490,808],[828,808]],[[490,1078],[828,1078]],[[490,1355],[828,1355]]],
+  ans:[0,1,0,1],style:'tick',
+  answers:[['ws/b3_ans.jpg','']]}
+];
+$('wslist').innerHTML=WS.map(w=>`<button class="deck" data-w="${w.id}"><img src="${w.img}" alt=""><span><b>${esc(w.title)}</b><small>${esc(w.desc)}</small></span></button>`).join('');
+let W=null,st=null;
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+function clearRes(){st.checked=false;$('wsres').textContent=''}
+function wsOpen(id){
+  W=WS.find(w=>w.id===id);if(!W)return home();
+  $('home').hidden=true;$('sheet').hidden=false;
+  $('wstitle').textContent=W.title;$('wshint').textContent=W.hint;$('wsimg').src=W.img;$('wsimg').alt=W.title;
+  $('wsans').hidden=!W.answers.length;$('answers').hidden=true;
+  $('ansimgs').innerHTML=W.answers.map(([src,c])=>`<img src="${src}" class="${c}" alt="${esc(W.title)} 解答" loading="lazy">`).join('');
+  wsReset();scrollTo(0,0);
+}
+function wsReset(){st={c:new Set(),l:-1,m:{},p:{},checked:false};$('wsres').textContent='';draw()}
+function draw(){
+  const g=$('wssvg');g.innerHTML='';
+  if(W.circles){
+    W.circles.forEach(([x,y,r],i)=>{
+      if(st.c.has(i))g.append(el('ellipse',{class:'mark',cx:x,cy:y,rx:r+8,ry:r}));
+      const h=el('circle',{class:'hit',cx:x,cy:y,r:r+10,tabindex:0,role:'button','aria-label':'口袋 '+(i+1)});
+      h.onclick=()=>{st.c.has(i)?st.c.delete(i):st.c.add(i);clearRes();draw()};g.append(h);
+    });
+    for(const k in st.m){const [x1,y1]=W.left[k],[x2,y2]=W.right[st.m[k]];g.append(el('line',{class:'mark',x1,y1,x2,y2}))}
+    if(st.l>=0){const [x,y]=W.left[st.l];g.append(el('circle',{class:'sel',cx:x,cy:y,r:34}))}
+    W.left.forEach(([x,y],i)=>{const h=el('rect',{class:'hit',x:60,y:y-62,width:x-20,height:124,tabindex:0,role:'button','aria-label':'左邊第 '+(i+1)+' 個'});
+      h.onclick=()=>{st.l=st.l===i?-1:i;draw()};g.append(h)});
+    W.right.forEach(([x,y],j)=>{const h=el('rect',{class:'hit',x:x-40,y:y-62,width:1000-x,height:124,tabindex:0,role:'button','aria-label':'右邊第 '+(j+1)+' 個'});
+      h.onclick=()=>{if(st.l<0)return;for(const k in st.m)if(st.m[k]===j)delete st.m[k];st.m[st.l]=j;st.l=-1;clearRes();draw()};g.append(h)});
+  }
+  if(W.pick){
+    W.pick.forEach((opts,i)=>opts.forEach(([x,y],j)=>{
+      if(st.p[i]===j){
+        if(W.style==='ring')g.append(el('circle',{class:'mark',cx:x,cy:y,r:38}));
+        else g.append(el('path',{class:'mark',d:`M${x-26} ${y+2} L${x-6} ${y+24} L${x+30} ${y-26}`,'stroke-width':12}));
+      }
+      const h=el('circle',{class:'hit',cx:x,cy:y,r:W.style==='ring'?54:62,tabindex:0,role:'button','aria-label':`第 ${i+1} 題 選項 ${j+1}`});
+      h.onclick=()=>{st.p[i]=st.p[i]===j?undefined:j;clearRes();draw()};g.append(h);
+    }));
+  }
+  if(st.checked)badges(g);
+}
+function badge(g,x,y,ok){g.append(el('circle',{class:ok?'ok':'no',cx:x,cy:y,r:24}));const t=el('text',{class:'okt',x,y:y+12,'text-anchor':'middle'});t.textContent=ok?'✓':'?';g.append(t)}
+function badges(g){
+  if(W.circles){
+    W.circles.forEach(([x,y,r],i)=>{if(!st.c.has(i))badge(g,x+r,y-r,false)});
+    W.left.forEach(([x,y],i)=>badge(g,x-60,y,st.m[i]===W.match[i]));
+  }
+  if(W.pick)W.pick.forEach((o,i)=>{const [x,y]=o[1];badge(g,x+70,y,st.p[i]===W.ans[i])});
+}
+function wsCheck(){
+  let ok=0,n=0;
+  if(W.circles){n+=W.circles.length+W.left.length;ok+=st.c.size;W.left.forEach((_,i)=>{if(st.m[i]===W.match[i])ok++})}
+  if(W.pick){n+=W.ans.length;W.ans.forEach((a,i)=>{if(st.p[i]===a)ok++})}
+  st.checked=true;draw();
+  $('wsres').textContent=ok===n?'全部答對了，好棒！🎉':`答對 ${ok} / ${n}，橘色「?」的地方再想想看！`;
+}
+function home(){$('sheet').hidden=true;$('home').hidden=false}
+function route(){const h=location.hash.slice(1);h?wsOpen(h):home()}
+$('wslist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)location.hash=b.dataset.w});
+$('wsback').addEventListener('click',()=>{location.hash='';home()});
+$('wscheck').addEventListener('click',wsCheck);
+$('wsreset').addEventListener('click',wsReset);
+$('wsans').addEventListener('click',()=>{const a=$('answers');a.hidden=!a.hidden;if(!a.hidden)a.scrollIntoView({behavior:'smooth'})});
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

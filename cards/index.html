@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>慢慢小鎮 抽題卡</title>
+<style>
+/* VOICE: warm, playful, calm — a parent and child at the table
+   IDEA: a real card deck: draw one card from the pile
+   PICTURE: the drawn card itself, large, on a felt-like table
+   COLOUR and TYPE: cream table, cocoa brown ink, sunny yellow button, sky blue support; rounded system CJK
+   LAYOUT: home = theme list; deck = card on top, big buttons under it */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3e2,#1f1a15);--ink:light-dark(#4a2c14,#f4e8d4);--soft:light-dark(#8a6a4c,#c9b394);--card:light-dark(#ffffff,#2b241d);--line:light-dark(#e8d8bd,#3d3328);--sun:#ffc21a;--sky:light-dark(#3d8fe0,#7ab6f0);--leaf:#5cb531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:48px;border-radius:999px}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 48px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:0}
+.sub{color:var(--soft);margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:56px;height:56px;flex:none;border-radius:18px;background:var(--sun);display:grid;place-items:center;font-size:26px;font-weight:800;color:#4a2c14}
+.cat{margin:26px 0 10px;font-size:15px;color:var(--soft);font-weight:700}
+.theme{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
+.deck{display:flex;gap:12px;align-items:center;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px;min-height:88px}
+.deck:hover{border-color:var(--sun)}
+.deck img{width:64px;height:64px;object-fit:cover;border-radius:12px;flex:none;background:#fff}
+.deck b{display:block;font-size:17px}
+.deck small{color:var(--soft);font-size:14px}
+.soon{border-style:dashed;color:var(--soft);text-align:center;padding:16px}
+</style>
+<main class="wrap" id="home">
+  <div class="top">
+    <div class="logo">慢</div>
+    <div><h1>慢慢小鎮 抽題卡</h1><p class="sub">選一個教案，跟孩子一起抽卡玩</p></div>
+  </div>
+  <div id="list"></div>
+  <div class="theme soon">之後新增的教案會出現在這裡</div>
+</main>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{background:var(--card);border:2px solid var(--line);padding:0 18px;flex:none}
+.bar h2{flex:1;font-size:19px}
+.table{display:grid;place-items:center;padding:8px 0}
+.cardbox{position:relative;display:inline-block;max-width:100%}
+.cardbox img{display:block;max-width:100%;max-height:min(64vh,680px);width:auto;height:auto;border-radius:22px;background:#fff;box-shadow:0 14px 30px rgba(74,44,20,.22)}
+.cardbox.draw{animation:draw .45s cubic-bezier(.2,.9,.3,1.2)}
+.cardbox.flip{animation:flip .4s ease}
+@keyframes draw{from{transform:translateY(40px) rotate(-6deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes flip{from{transform:rotateY(80deg);opacity:.3}to{transform:none;opacity:1}}
+.tag{display:inline-block;margin:0 0 10px;padding:4px 14px;border-radius:999px;font-size:15px;font-weight:700;background:var(--card);border:2px solid var(--line)}
+.tag.ans{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.tagrow{text-align:center}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.levels span{font-size:15px;color:var(--soft);margin-inline-end:4px}
+.levels button{background:var(--card);border:2px solid var(--line);padding:0 16px;min-height:44px;font-size:15px}
+.levels button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{text-align:center;color:var(--soft);font-size:15px;margin:12px 0 4px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.next{background:var(--sun);color:#4a2c14;font-size:20px;font-weight:800;padding:0 34px;min-height:58px;box-shadow:0 4px 0 #d99a00}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 #d99a00}
+.ghost{background:var(--card);border:2px solid var(--line);padding:0 20px}
+.done{text-align:center;padding:30px 10px}
+.done b{font-size:26px;display:block;margin-bottom:6px}
+</style>
+<main class="wrap" id="play" hidden>
+  <div class="bar">
+    <button class="back" id="back">← 回首頁</button>
+    <h2 id="dtitle"></h2>
+  </div>
+  <div class="levels" id="levels"></div>
+  <div class="tagrow"><span class="tag" id="tag">題目</span></div>
+  <div class="table" id="table">
+    <div class="cardbox" id="cbox"><img id="cimg" alt=""></div>
+  </div>
+  <div class="done" id="done" hidden><b>全部抽完囉！</b><span class="sub">按「重新洗牌」再玩一次</span></div>
+  <p class="count" id="count"></p>
+  <div class="btns">
+    <button class="next" id="next">換一題</button>
+    <button class="ghost" id="reset">重新洗牌</button>
+  </div>
+</main>
+
+
+<script>
+{
+const C=(p,n)=>Array.from({length:n},(_,i)=>p(i+1));
+const pad=n=>String(n).padStart(2,'0');
+const strip=(l,ans)=>C(i=>({lv:l,q:`img2/L${l}_${i}.jpg`,a:ans?`img2/L${l}a_${i}.jpg`:''}),l>=7?3:4);
+const lv=(ls)=>ls.flatMap(l=>strip(l,l===4||l===6||l===9));
+const THEMES=[
+ {cat:'生活自理',name:'Nomi 的衣櫃',decks:[
+   {id:'closet-color',title:'顏色配對',desc:'照圓點顏色找衣服',cards:C(i=>({q:`img/color_${pad(i)}.jpg`}),12)},
+   {id:'closet-scene',title:'情境模擬',desc:'要去哪裡？該穿什麼？下一張看解答',cards:C(i=>({q:`img2/scene_${i}_q.jpg`,a:`img2/scene_${i}_a.jpg`}),4)}
+ ]},
+ {cat:'邏輯推理',name:'Nomi 幫媽媽晾衣服（邏輯推理）',decks:[
+   {id:'laundry-basic',title:'初階',desc:'第 1～3 題',levels:[1,2,3],cards:lv([1,2,3])},
+   {id:'laundry-mid',title:'中階',desc:'第 4～6 題・第 4、6 題有解答',levels:[4,5,6],cards:lv([4,5,6])},
+   {id:'laundry-adv',title:'進階',desc:'第 7～9 題・第 9 題有解答',levels:[7,8,9],cards:lv([7,8,9])},
+   {id:'laundry-all',title:'全部題目',desc:'第 1～9 題一起抽',levels:[1,2,3,4,5,6,7,8,9],cards:lv([1,2,3,4,5,6,7,8,9])}
+ ]}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const all=THEMES.flatMap(t=>t.decks);
+
+$('list').innerHTML=THEMES.map(t=>`<div class="cat">${esc(t.cat)}</div><section class="theme"><h2>${esc(t.name)}</h2>
+  <div class="decks">${t.decks.map(d=>`<button class="deck" data-d="${d.id}"><img src="${d.cards[0].q}" alt=""><span><b>${esc(d.title)}</b><small>${d.cards.length} 題・${esc(d.desc)}</small></span></button>`).join('')}</div></section>`).join('');
+
+let sel='all',deck=null,pile=[],drawn=0,total=0,cur=null,onAns=false;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function reset(){pile=shuffle(deck.cards.filter(c=>sel==='all'||String(c.lv)===sel));total=pile.length;drawn=0;cur=null;onAns=false;next()}
+function show(src,isAns){
+  $('cimg').src=src;$('cimg').alt=isAns?'解答':`${deck.title} 第 ${drawn} 題`;
+  $('tag').textContent=isAns?'解答':'題目';$('tag').classList.toggle('ans',isAns);
+  const b=$('cbox');b.classList.remove('draw','flip');void b.offsetWidth;b.classList.add(isAns?'flip':'draw');
+}
+function label(){
+  const pend=cur&&cur.a&&!onAns;
+  $('next').textContent=pend?'看解答 →':'換一題';
+  $('count').textContent=`第 ${drawn} 題 / 共 ${total} 題`;
+}
+function next(){
+  if(cur&&cur.a&&!onAns){onAns=true;show(cur.a,true);label();return}
+  if(!pile.length){$('table').hidden=true;$('tag').hidden=true;$('done').hidden=false;$('next').hidden=true;$('count').textContent=`共 ${total} 題`;return}
+  $('table').hidden=false;$('tag').hidden=false;$('done').hidden=true;$('next').hidden=false;
+  cur=pile.pop();onAns=false;drawn++;show(cur.q,false);label();
+}
+function open(id){
+  deck=all.find(d=>d.id===id);if(!deck){return home()}
+  $('home').hidden=true;$('play').hidden=false;
+  const t=THEMES.find(t=>t.decks.includes(deck));$('dtitle').textContent=`${t.name}・${deck.title}`;
+  sel='all';
+  $('levels').hidden=!deck.levels;
+  $('levels').innerHTML=deck.levels?'<span>挑戰：</span>'+['all',...deck.levels].map(l=>`<button data-l="${l}" aria-pressed="${l==='all'}">${l==='all'?'隨機':'題卡 '+l}</button>`).join(''):'';
+  reset();scrollTo(0,0);
+}
+
+function home(){$('play').hidden=true;$('home').hidden=false}
+function route(){const h=location.hash.slice(1);h?open(h):home()}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)location.hash=b.dataset.d});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;sel=b.dataset.l;
+  for(const x of $('levels').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);reset()});
+$('back').addEventListener('click',()=>{location.hash='';home()});
+$('next').addEventListener('click',next);
+$('reset').addEventListener('click',reset);
+addEventListener('keydown',e=>{if($('play').hidden)return;if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!$('next').hidden)next()}});
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
