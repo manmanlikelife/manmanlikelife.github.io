@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>慢慢熊 NOMI 第一次上學｜電子學習單</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* VOICE: warm, calm, made for a child's finger and a parent's glance
+   IDEA: a worksheet on the table, filled in with a red crayon
+   PICTURE: the worksheet itself, full width, marks drawn on top
+   COLOUR and TYPE: cream paper, cocoa ink, sunny yellow action, leaf green for right
+   LAYOUT: home = worksheet list; sheet = paper on top, buttons under, answers below */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3e2,#1f1a15);--ink:light-dark(#4a2c14,#f4e8d4);--soft:light-dark(#8a6a4c,#c9b394);--card:light-dark(#ffffff,#2b241d);--line:light-dark(#e8d8bd,#3d3328);--sun:#ffc21a;--sky:light-dark(#3d8fe0,#7ab6f0);--leaf:#5cb531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:48px;border-radius:999px}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) 16px 48px}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:0}
+.sub{color:var(--soft);margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:56px;height:56px;flex:none;border-radius:18px;background:var(--sun);display:grid;place-items:center;font-size:26px;font-weight:800;color:#4a2c14}
+.cat{margin:26px 0 10px;font-size:15px;color:var(--soft);font-weight:700}
+.theme{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px}
+.deck{display:flex;gap:12px;align-items:center;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:10px;min-height:88px}
+.deck:hover{border-color:var(--sun)}
+.deck img{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:12px;flex:none;background:#fff}
+.deck b{display:block;font-size:17px}
+.deck small{color:var(--soft);font-size:14px}
+</style>
+<main class="wrap" id="home">
+  <div class="top">
+    <div class="logo">慢</div>
+    <div><h1>慢慢熊 NOMI 第一次上學</h1><p class="sub">慢慢小鎮 電子學習單｜不用列印，直接在手機或平板上作答</p></div>
+  </div>
+  <div id="wslist" hidden></div>
+  <section class="theme"><h2>共 5 份學習單</h2>
+    <div class="decks" id="wslist2"></div></section>
+</main>
+
+<style>
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{background:var(--card);border:2px solid var(--line);padding:0 18px;flex:none}
+.bar h2{flex:1;font-size:19px}
+.hint{text-align:center;color:var(--soft);font-size:15px;margin:0 0 12px}
+.paper{position:relative;max-width:620px;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(74,44,20,.18);background:#fff}
+.paper img{display:block;width:100%;height:auto}
+.paper svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus{outline:none}.hit:focus-visible{stroke:var(--sky);stroke-width:6}
+.mark{fill:none;stroke:#e8453c;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+svg .sel{fill:rgba(61,143,224,.25);stroke:var(--sky);stroke-width:6;pointer-events:none}
+.ok{fill:#5cb531;pointer-events:none}.no{fill:#ff8a1f;pointer-events:none}
+.okt{fill:#fff;font-weight:800;font-family:system-ui;pointer-events:none}
+.result{text-align:center;font-size:20px;font-weight:800;min-height:30px;margin:14px 0 0}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.next{background:var(--sun);color:#4a2c14;font-size:20px;font-weight:800;padding:0 34px;min-height:58px;box-shadow:0 4px 0 #d99a00}
+.next:active{transform:translateY(3px);box-shadow:0 1px 0 #d99a00}
+.ghost{background:var(--card);border:2px solid var(--line);padding:0 20px}
+.answers{margin-top:26px;border-top:2px dashed var(--line);padding-top:18px}
+.answers h3{margin:0 0 4px;font-size:19px}
+.answers img{display:block;width:100%;max-width:620px;margin:14px auto 0;border-radius:16px;box-shadow:0 6px 18px rgba(74,44,20,.14)}
+.answers img.wide{max-width:100%}
+
+/* interactive sheets: drag cards, tap to circle / tick / number */
+.paper.dd{max-width:min(620px,calc((100svh - 200px) * var(--ar)))}
+.paper.mx{max-width:680px}
+.slots{position:absolute;inset:0;pointer-events:none}
+.slot,.home,.gone{position:absolute;pointer-events:auto}
+.slot{border-radius:14%;display:grid;place-items:center;transition:background .15s,box-shadow .15s}
+.slot.round{border-radius:50%}.slot.pill{border-radius:999px}
+.slot.over{background:rgba(255,194,26,.35);box-shadow:0 0 0 4px var(--sun)}
+.slot>.card{width:94%;height:94%}
+.slot.round>.card{width:92%;height:92%}
+.slot.pill>.card{width:auto;height:78%;aspect-ratio:2.5}
+.gone{background:rgba(255,255,255,.88);border-radius:8px;pointer-events:none}
+.card{display:block;aspect-ratio:1;border-radius:16%;overflow:hidden;background:#fff;box-shadow:0 3px 8px rgba(74,44,20,.25);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;padding:0;min-height:0}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card.free{background:none;box-shadow:none;overflow:visible;border-radius:0}
+.card.free img{object-fit:contain;filter:drop-shadow(0 2px 3px rgba(74,44,20,.3))}
+.card.pill{aspect-ratio:2.5;border-radius:999px}.card.pill img{object-fit:cover}
+.home>.card{width:100%;height:100%;border-radius:6px;box-shadow:none;background:transparent}
+.card.sel{outline:4px solid var(--sky);outline-offset:2px}
+.card.ghosting{opacity:.25}
+.drag{position:fixed;z-index:50;pointer-events:none;width:var(--w);transform:translate(-50%,-50%) scale(1.08) rotate(-3deg)}
+.drag:not(.free){box-shadow:0 12px 24px rgba(74,44,20,.35)}
+.badge{position:absolute;right:-6%;top:-6%;width:34%;max-width:40px;min-width:22px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:clamp(13px,3.4vw,22px);pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.25);z-index:2}
+.badge.y{background:var(--leaf)}.badge.n{background:#ff8a1f}
+.tray{position:sticky;bottom:0;z-index:5;margin:14px -16px 0;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:2px solid var(--line)}
+.tray p{margin:0 0 4px;font-size:14px;color:var(--soft);text-align:center}
+.trow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 6px;justify-content:safe center;scrollbar-width:thin}
+.trow .card{flex:none;width:clamp(68px,18vw,92px);touch-action:pan-x}
+.trow .card.pill{width:auto;height:44px}
+.trow .card.free{width:clamp(60px,16vw,80px)}
+svg .num{fill:#e8453c;font-weight:900;font-family:"PingFang TC",system-ui,sans-serif;pointer-events:none}
+.notes{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-top:12px;font-size:16px}
+.notes p{margin:6px 0}.notes b{color:var(--ink)}
+</style>
+<main class="wrap" id="sheet" hidden>
+  <div class="bar">
+    <button class="back" id="wsback">← 回首頁</button>
+    <h2 id="wstitle"></h2>
+  </div>
+  <p class="hint" id="wshint"></p>
+  <div class="paper" id="paper"><img id="wsimg" alt=""><svg id="wssvg" viewBox="0 0 1024 1536" aria-label="作答區"></svg><div class="slots" id="slots" hidden></div></div>
+  <p class="result" id="wsres" aria-live="polite"></p>
+  <div class="btns">
+    <button class="next" id="wscheck">對答案</button>
+    <button class="ghost" id="wsans">看解答（給家長）</button>
+    <button class="ghost" id="wsreset">重新作答</button>
+  </div>
+  <section class="answers" id="answers" hidden>
+    <h3>解答（給家長）</h3>
+    <p class="sub">建議先讓孩子自己完成，再一起看解答。</p>
+    <div id="ansimgs"></div><div class="notes" id="notes" hidden></div>
+  </section>
+  <div class="tray" id="tray" hidden></div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const WS=[
+ /* ---- interactive sheets ("parts"). All coordinates are pixels of the original 1024/1600-wide art. ---- */
+ {id:'d1',group:2,title:'NOMI 的一天',desc:'照順序把故事卡拖到小路上',img:'ws/d1.jpg',size:[1024,1536],fit:1,
+  hint:'NOMI 今天先做什麼、再做什麼？照著腳印的方向，把故事卡一張一張拖到小路的框框裡。',
+  parts:[{t:'drag',tray:'故事卡',slots:[[331,278,567,543],[675,278,922,542],[550,626,805,894],[167,626,425,893],[109,982,364,1249],[479,981,735,1250]],
+    cards:[1,2,3,4,5,6].map(i=>`ws/d_c${i}.jpg`),order:[0,1,2,3,4,5]}],
+  answers:[['ws/d1_ans.jpg','']]},
+ {id:'p1',group:2,title:'幫 NOMI 整理書包',desc:'要帶的放書包，不帶的放籃子',img:'ws/p1.jpg',size:[2898,4096],fit:1,
+  hint:'哪些要帶去學校？拖進黃色書包 ✓；不用帶的，拖進籃子留在家裡 ✕。',
+  parts:[{t:'drag',tray:'物品卡',slots:[[807,924,1399,1497],[1431,923,2022,1497],[801,1520,1398,2103],[1429,1520,2022,2103],
+         [1348,2763,1912,3303],[1943,2763,2500,3302],[1352,3322,1916,3870],[1946,3322,2507,3870]],
+    cards:[1,2,3,4,5,6,7,8].map(i=>`ws/p_c${i}.jpg`),slotGroup:[0,0,0,0,1,1,1,1],cardGroup:[0,1,0,1,0,1,0,1]}],
+  answers:[['ws/p1_ans.jpg','']]},
+ {id:'m1',group:2,title:'NOMI 的心情溫度計',desc:'把心情臉譜拖進圓圈',img:'ws/m1.jpg',size:[1600,2400],fit:1,
+  hint:'NOMI 每個時候是什麼心情？把下面的臉譜拖進圓圈。最後選一個詞，拖到「你今天的心情是？」。',
+  parts:[{t:'drag',tray:'心情臉譜',reuse:1,shape:'free',slot:'round',open:1,
+          slots:[[753,355,996,611],[752,717,997,976],[751,1080,997,1344],[752,1444,997,1703],[752,1803,996,2058]],
+          cards:[0,1,2,3,4].map(i=>`ws/m_f${i}.png`)},
+         {t:'drag',tray:'你今天的心情是？',reuse:1,shape:'pill',slot:'pill',open:1,
+          slots:[[828,2177,1302,2352]],cards:[0,1,2,3,4].map(i=>`ws/m_w${i}.jpg`)}],
+  answers:[],
+  notes:`<p><b>參考答案（沒有標準答案，孩子說得出理由就好）</b></p>
+<p>出門前：緊張　說再見：難過　吃早餐（看到媽媽的照片）：安心或平靜　玩積木：開心　媽媽來接：開心或安心</p>
+<p>你今天的心情是？開放題，依孩子自己的感受。</p>
+<p>可以一起看看：NOMI 的心情是怎麼慢慢變好的？是什麼幫助了他？</p>`},
+ {id:'f1',group:2,title:'找找看：NOMI 的教室',desc:'點一下圈起來，再打勾',img:'ws/f1.jpg',size:[1600,2400],
+  hint:'在教室裡找到下面的東西，點一下把它圈起來；再點下面的圓圈打 ✓。',
+  parts:[{t:'circle',hide:1,spots:[[816,832,95,80],[1474,714,100,110],[556,985,75,80],[444,1393,85,60],[498,806,70,50],[1378,1265,75,50],[327,801,65,50],[505,1600,95,55]],ans:[0,1,2,3,4,5,6,7]},
+         {t:'tick',round:1,boxes:[90,294,494,677,859,1045,1229,1417].map(x=>[x,2188,x+108,2294]),ans:[1,1,1,1,1,1,1,1]}],
+  answers:[],
+  notes:`<p><b>解答</b></p><p>媽媽的照片：書架第二層　黃色小熊書包：牆上的掛勾　樂樂兔：積木堆後面　黃色碗：NOMI 旁邊的桌上</p>
+<p>綠色碗：窗台上　紅色碗：地墊右邊　小蝸牛：窗台盆栽旁　黃色鉛筆：桌子底下</p>
+<p>找到三個碗之後問問看：哪一個碗最先吃？哪一個最後吃？</p>`},
+ {id:'c1',group:2,title:'慢慢熊 NOMI 第一次上學',desc:'綜合學習單：圈、勾、排順序、貼圖',img:'ws/c1.jpg',size:[1600,2400],
+  hint:'① 點一下圈出 NOMI 的心情　② 點 □ 打勾　③ 點一下圈出要帶的東西　④ 依照順序點圖片，會寫上 1、2、3、4　⑤ 把右邊的圖片拖進左邊的空格',
+  parts:[{t:'circle',single:1,open:1,spots:[138,352,541,760].map(x=>[x,690,105,200])},
+         {t:'tick',boxes:[[1446,493,1532,573],[1448,643,1532,721],[1449,797,1532,876]],ans:[1,1,0]},
+         {t:'circle',spots:[178,434,663,898,1148,1418].map(x=>[x,1170,120,120]),ans:[0,2,4]},
+         {t:'order',spots:[[31,1438,403,1795],[423,1438,790,1795],[811,1438,1178,1795],[1199,1438,1566,1795]],
+          boxes:[317,700,1089,1479].map(x=>[x,1710,x+72,1778]),ans:[3,1,4,2]},
+         {t:'drag',slots:[[66,1979,255,2132],[66,2152,255,2310],[632,1979,821,2132],[632,2152,821,2310]],
+          home:[[923,1964,1132,2147],[1132,1964,1351,2147],[1351,1964,1561,2147],[923,2147,1132,2331],[1132,2147,1351,2331],[1351,2147,1561,2331]],
+          cards:[0,1,2,3,4,5].map(i=>`ws/c_c${i}.jpg`),good:[0,2,4,5]}],
+  answers:[],
+  notes:`<p><b>解答</b></p>
+<p>① 開放題：圈哪一個都可以，請孩子說說為什麼。</p>
+<p>② EDDY 老師 ✓、樂樂兔 LELE ✓；NOMI 媽媽不打勾（媽媽只有送 NOMI 上學、放學來接他，上學時不會在教室裡）</p>
+<p>③ 要帶：書包、水壺、餐具盒；不要帶：小貓、糖果、平板</p>
+<p>④ 起床 1 → 吃早餐 2 → 到學校玩積木 3 → 媽媽接 NOMI 放學 4</p>
+<p>⑤ 放進書包：鉛筆和橡皮擦、水壺、三個碗、外套；不用放：玩具小汽車、遙控器</p>`}
+];
+const deck=w=>`<button class="deck" data-w="${w.id}"><img src="${w.img}" alt=""><span><b>${esc(w.title)}</b><small>${esc(w.desc)}</small></span></button>`;
+$('wslist').innerHTML=WS.filter(w=>!w.group).map(deck).join('');
+$('wslist2').innerHTML=WS.filter(w=>w.group===2).map(deck).join('');
+let W=null,st=null;
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+function clearRes(){st.checked=false;$('wsres').textContent=''}
+function wsOpen(id){
+  W=WS.find(w=>w.id===id);if(!W)return home();
+  $('home').hidden=true;$('sheet').hidden=false;
+  $('wstitle').textContent=W.title;$('wshint').textContent=W.hint;$('wsimg').src=W.img;$('wsimg').alt=W.title;
+  $('wsans').hidden=!(W.answers.length||W.notes);$('answers').hidden=true;
+  $('ansimgs').innerHTML=W.answers.map(([src,c])=>`<img src="${src}" class="${c}" alt="${esc(W.title)} 解答" loading="lazy">`).join('');
+  $('notes').hidden=!W.notes;$('notes').innerHTML=W.notes||'';
+  const mx=!!W.parts,[IW,IH]=W.size||[1024,1536];
+  $('wssvg').setAttribute('viewBox',`0 0 ${IW} ${IH}`);
+  $('slots').hidden=!mx;
+  $('paper').classList.toggle('dd',mx&&!!W.fit);$('paper').classList.toggle('mx',mx&&!W.fit);
+  $('paper').style.setProperty('--ar',IW/IH);
+  wsReset();scrollTo(0,0);
+}
+function wsReset(){
+  st={c:new Set(),l:-1,m:{},p:{},checked:false,sel:null};
+  if(W.parts)st.q=W.parts.map(P=>P.t==='drag'?{at:P.slots.map(()=>-1),tray:P.reuse||P.home?null:shuffle(P.cards.map((_,i)=>i))}
+                            :P.t==='order'?{seq:[]}:{on:new Set()});
+  $('wsres').textContent='';render();
+}
+function render(){W.parts?mxDraw():draw();$('tray').hidden=!W.parts||!trayShown()}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+  if(a.length>1&&a.every((v,i)=>v===i))[a[0],a[1]]=[a[1],a[0]];return a}
+function draw(){
+  const g=$('wssvg');g.innerHTML='';
+  if(W.circles){
+    W.circles.forEach(([x,y,r],i)=>{
+      if(st.c.has(i))g.append(el('ellipse',{class:'mark',cx:x,cy:y,rx:r+8,ry:r}));
+      const h=el('circle',{class:'hit',cx:x,cy:y,r:r+10,tabindex:0,role:'button','aria-label':'口袋 '+(i+1)});
+      h.onclick=()=>{st.c.has(i)?st.c.delete(i):st.c.add(i);clearRes();draw()};g.append(h);
+    });
+    for(const k in st.m){const [x1,y1]=W.left[k],[x2,y2]=W.right[st.m[k]];g.append(el('line',{class:'mark',x1,y1,x2,y2}))}
+    if(st.l>=0){const [x,y]=W.left[st.l];g.append(el('circle',{class:'sel',cx:x,cy:y,r:34}))}
+    W.left.forEach(([x,y],i)=>{const h=el('rect',{class:'hit',x:60,y:y-62,width:x-20,height:124,tabindex:0,role:'button','aria-label':'左邊第 '+(i+1)+' 個'});
+      h.onclick=()=>{st.l=st.l===i?-1:i;draw()};g.append(h)});
+    W.right.forEach(([x,y],j)=>{const h=el('rect',{class:'hit',x:x-40,y:y-62,width:1000-x,height:124,tabindex:0,role:'button','aria-label':'右邊第 '+(j+1)+' 個'});
+      h.onclick=()=>{if(st.l<0)return;for(const k in st.m)if(st.m[k]===j)delete st.m[k];st.m[st.l]=j;st.l=-1;clearRes();draw()};g.append(h)});
+  }
+  if(W.pick){
+    W.pick.forEach((opts,i)=>opts.forEach(([x,y],j)=>{
+      if(st.p[i]===j){
+        if(W.style==='ring')g.append(el('circle',{class:'mark',cx:x,cy:y,r:38}));
+        else g.append(el('path',{class:'mark',d:`M${x-26} ${y+2} L${x-6} ${y+24} L${x+30} ${y-26}`,'stroke-width':12}));
+      }
+      const h=el('circle',{class:'hit',cx:x,cy:y,r:W.style==='ring'?54:62,tabindex:0,role:'button','aria-label':`第 ${i+1} 題 選項 ${j+1}`});
+      h.onclick=()=>{st.p[i]=st.p[i]===j?undefined:j;clearRes();draw()};g.append(h);
+    }));
+  }
+  if(st.checked)badges(g);
+}
+function badge(g,x,y,ok,r=24){g.append(el('circle',{class:ok?'ok':'no',cx:x,cy:y,r}));const t=el('text',{class:'okt',x,y:y+r*.5,'text-anchor':'middle','font-size':r*1.4});t.textContent=ok?'✓':'?';g.append(t)}
+function badges(g){
+  if(W.circles){
+    W.circles.forEach(([x,y,r],i)=>{if(!st.c.has(i))badge(g,x+r,y-r,false)});
+    W.left.forEach(([x,y],i)=>badge(g,x-60,y,st.m[i]===W.match[i]));
+  }
+  if(W.pick)W.pick.forEach((o,i)=>{const [x,y]=o[1];badge(g,x+70,y,st.p[i]===W.ans[i])});
+}
+
+/* ---------- parts engine ---------- */
+const pct=([x0,y0,x1,y1])=>{const [IW,IH]=W.size;return `left:${x0/IW*100}%;top:${y0/IH*100}%;width:${(x1-x0)/IW*100}%;height:${(y1-y0)/IH*100}%`};
+function slotOk(P,s,c){
+  if(c<0)return false;
+  if(P.open)return true;
+  if(P.order)return P.order[s]===c;
+  if(P.slotGroup)return P.slotGroup[s]===P.cardGroup[c];
+  if(P.good)return P.good.includes(c);
+  return true;
+}
+function trayShown(){return W.parts.some((P,p)=>P.t==='drag'&&!P.home&&(P.reuse||st.q[p].tray.length))}
+function cardEl(p,c,from){
+  const P=W.parts[p],b=document.createElement('button');
+  b.className='card'+(P.shape?' '+P.shape:'');b.dataset.p=p;b.dataset.c=c;b.dataset.from=from;
+  b.setAttribute('aria-label','卡片 '+(c+1));
+  b.innerHTML=`<img src="${P.cards[c]}" alt="" draggable="false">`;
+  if(st.sel&&st.sel.p===p&&st.sel.c===c&&String(st.sel.from)===String(from))b.classList.add('sel');
+  b.addEventListener('pointerdown',startDrag);
+  return b;
+}
+function mxDraw(){
+  const g=$('wssvg'),box=$('slots'),R=W.size[1]/1536;g.innerHTML='';box.innerHTML='';
+  W.parts.forEach((P,p)=>{
+    const q=st.q[p];
+    if(P.t==='circle'){
+      P.spots.forEach(([x,y,rx,ry],i)=>{
+        const on=q.on.has(i);
+        if(on)g.append(el('ellipse',{class:'mark',cx:x,cy:y,rx,ry,'stroke-width':9*R}));
+        const h=el('ellipse',{class:'hit',cx:x,cy:y,rx:rx+8,ry:ry+8,tabindex:0,role:'button','aria-label':'圈起來 '+(i+1)});
+        h.onclick=()=>{if(on)q.on.delete(i);else{if(P.single)q.on.clear();q.on.add(i)}clearRes();render()};g.append(h);
+        if(st.checked){const ok=P.open?on:on===P.ans.includes(i);
+          if(P.open?on:(on||P.ans.includes(i)))badge(g,x+rx*.8,y-ry*.8,ok,24*R)}
+      });
+      if(st.checked&&P.open&&!q.on.size){const [x,y]=P.spots[0];badge(g,x,y-P.spots[0][3]-10,false,24*R)}
+    }
+    if(P.t==='tick'){
+      P.boxes.forEach(([x0,y0,x1,y1],i)=>{
+        const on=q.on.has(i),w=x1-x0,h=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2;
+        if(on)g.append(el('path',{class:'mark','stroke-width':Math.max(9,w*.13),d:`M${x0+w*.18} ${cy} L${x0+w*.42} ${y1-h*.18} L${x1-w*.12} ${y0+h*.08}`}));
+        const t=el('rect',{class:'hit',x:x0-14,y:y0-14,width:w+28,height:h+28,tabindex:0,role:'button','aria-label':'打勾 '+(i+1)});
+        t.onclick=()=>{on?q.on.delete(i):q.on.add(i);clearRes();render()};g.append(t);
+        if(st.checked)badge(g,x1,y0,on===!!P.ans[i],20*R);
+      });
+    }
+    if(P.t==='order'){
+      P.spots.forEach(([x0,y0,x1,y1],i)=>{
+        const k=q.seq.indexOf(i),[bx0,by0,bx1,by1]=P.boxes[i];
+        if(k>=0){const t=el('text',{class:'num',x:(bx0+bx1)/2,y:by1-(by1-by0)*.12,'text-anchor':'middle','font-size':(by1-by0)*1.05});t.textContent=k+1;g.append(t)}
+        const h=el('rect',{class:'hit',x:x0,y:y0,width:x1-x0,height:y1-y0,tabindex:0,role:'button','aria-label':'排順序 '+(i+1)});
+        h.onclick=()=>{k>=0?q.seq.splice(k,1):q.seq.push(i);clearRes();render()};g.append(h);
+        if(st.checked)badge(g,bx1,by0,k+1===P.ans[i],20*R);
+      });
+    }
+    if(P.t==='drag'){
+      if(P.home)P.home.forEach((r,c)=>{
+        const d=document.createElement('div');
+        if(q.at.includes(c)){d.className='gone'}else{d.className='home';d.append(cardEl(p,c,'home'))}
+        d.style.cssText=pct(r);box.append(d)});
+      P.slots.forEach((r,s)=>{
+        const d=document.createElement('div');d.className='slot'+(P.slot?' '+P.slot:'');d.dataset.p=p;d.dataset.s=s;d.style.cssText=pct(r);
+        d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-label','空格 '+(s+1));
+        const c=q.at[s];
+        if(c>=0)d.append(cardEl(p,c,s));
+        if(st.checked&&!(P.open&&c>=0)){const k=document.createElement('span'),ok=slotOk(P,s,c);k.className='badge '+(ok?'y':'n');k.textContent=ok?'✓':'?';
+          if(c<0)k.style.cssText='right:auto;left:50%;top:50%;transform:translate(-50%,-50%)';d.append(k)}
+        if(st.checked&&P.open&&c>=0){const k=document.createElement('span');k.className='badge y';k.textContent='✓';d.append(k)}
+        d.addEventListener('click',e=>{if(st.sel&&st.sel.p===p&&!e.target.closest('.card'))place(st.sel,s)});
+        d.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&st.sel&&st.sel.p===p){e.preventDefault();place(st.sel,s)}});
+        box.append(d);
+      });
+    }
+  });
+  const tr=$('tray');tr.innerHTML='';
+  W.parts.forEach((P,p)=>{
+    if(P.t!=='drag'||P.home)return;
+    const list=P.reuse?P.cards.map((_,i)=>i):st.q[p].tray;if(!list.length)return;
+    const lab=document.createElement('p');lab.textContent=P.reuse?`${P.tray}：按住拖到框框裡（可以重複用）`:`${P.tray}：按住拖到框框裡（也可以先點卡片、再點框框）`;
+    const row=document.createElement('div');row.className='trow';list.forEach(c=>row.append(cardEl(p,c,'tray')));
+    tr.append(lab,row);
+  });
+}
+function place(tok,s){ // s = slot index of tok.p, or -1 = take it out
+  const P=W.parts[tok.p],q=st.q[tok.p],c=tok.c,from=tok.from;
+  const back=x=>{if(x>=0&&q.tray&&!q.tray.includes(x))q.tray.push(x)};
+  if(s>=0){
+    const other=q.at[s];
+    if(typeof from==='number'){if(from!==s){q.at[from]=P.reuse?-1:other;q.at[s]=c}}
+    else{ if(!P.reuse){const old=q.at.indexOf(c);if(old>=0)q.at[old]=-1;if(q.tray)q.tray=q.tray.filter(x=>x!==c);back(other)} q.at[s]=c }
+  } else if(typeof from==='number'){q.at[from]=-1;back(c)}
+  st.sel=null;clearRes();render();
+}
+let drag=null;
+function tokOf(b){const f=b.dataset.from;return{p:+b.dataset.p,c:+b.dataset.c,from:/^\d+$/.test(f)?+f:f}}
+function startDrag(e){
+  if(e.button>0)return;
+  const b=e.currentTarget,r=b.getBoundingClientRect();
+  drag={tok:tokOf(b),b,x:e.clientX,y:e.clientY,moved:false,ghost:null,w:r.width};
+  b.setPointerCapture(e.pointerId);
+  b.addEventListener('pointermove',moveDrag);b.addEventListener('pointerup',endDrag);b.addEventListener('pointercancel',cancelDrag);
+}
+function target(x,y,p){
+  for(const n of document.elementsFromPoint(x,y))if(n.classList.contains('slot')&&+n.dataset.p===p)return n;
+  return null;
+}
+let lastOver=null;
+function hover(n){if(lastOver===n)return;lastOver?.classList.remove('over');lastOver=n;n?.classList.add('over')}
+function moveDrag(e){
+  if(!drag)return;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+    drag.moved=true;const g=drag.b.cloneNode(true);g.classList.add('drag');g.classList.remove('sel');
+    g.style.setProperty('--w',Math.max(drag.w,70)+'px');document.body.append(g);drag.ghost=g;drag.b.classList.add('ghosting')}
+  drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+  hover(target(e.clientX,e.clientY,drag.tok.p));
+  const H=innerHeight,trayH=$('tray').hidden?0:$('tray').offsetHeight;
+  if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>H-trayH-40&&e.clientY<H-trayH+10)scrollBy(0,12);
+}
+function finish(){if(!drag)return;drag.ghost?.remove();drag.b.classList.remove('ghosting');hover(null);
+  drag.b.removeEventListener('pointermove',moveDrag);drag.b.removeEventListener('pointerup',endDrag);drag.b.removeEventListener('pointercancel',cancelDrag);drag=null}
+function endDrag(e){
+  const d=drag;if(!d)return;const tok=d.tok;
+  if(!d.moved){finish();
+    const s=st.sel;
+    if(s&&s.p===tok.p&&typeof tok.from==='number'&&!(s.c===tok.c&&s.from===tok.from)){place(s,tok.from);return}
+    st.sel=(s&&s.p===tok.p&&s.c===tok.c&&s.from===tok.from)?null:tok;render();return}
+  const t=target(e.clientX,e.clientY,tok.p);finish();
+  if(t)place(tok,+t.dataset.s);else if(typeof tok.from==='number')place(tok,-1);else render();
+}
+function cancelDrag(){finish();render()}
+
+function wsCheck(){
+  let ok=0,n=0;
+  if(W.parts){
+    let empty=0,graded=false;
+    W.parts.forEach((P,p)=>{const q=st.q[p];
+      if(P.t==='circle'){if(P.open){n++;if(q.on.size)ok++;else empty++}else{graded=true;P.spots.forEach((_,i)=>{n++;if(q.on.has(i)===P.ans.includes(i))ok++})}}
+      if(P.t==='tick'){graded=true;P.boxes.forEach((_,i)=>{n++;if(q.on.has(i)===!!P.ans[i])ok++})}
+      if(P.t==='order'){graded=true;P.spots.forEach((_,i)=>{n++;if(q.seq.indexOf(i)+1===P.ans[i])ok++});empty+=P.spots.length-q.seq.length}
+      if(P.t==='drag'){if(!P.open)graded=true;P.slots.forEach((_,s)=>{n++;const c=q.at[s];if(c<0)empty++;else if(slotOk(P,s,c))ok++})}
+    });
+    st.checked=true;st.sel=null;render();
+    $('wsres').textContent=ok===n?(graded?'全部答對了，好棒！🎉':'都完成了！心情沒有標準答案，說說看為什麼 😊')
+      :!graded?`還有 ${empty} 個地方還沒放喔！`
+      :`答對 ${ok} / ${n}，橘色「?」的地方再想想看！`;
+    return;
+  }
+  if(W.circles){n+=W.circles.length+W.left.length;ok+=st.c.size;W.left.forEach((_,i)=>{if(st.m[i]===W.match[i])ok++})}
+  if(W.pick){n+=W.ans.length;W.ans.forEach((a,i)=>{if(st.p[i]===a)ok++})}
+  st.checked=true;draw();
+  $('wsres').textContent=ok===n?'全部答對了，好棒！🎉':`答對 ${ok} / ${n}，橘色「?」的地方再想想看！`;
+}
+function home(){$('sheet').hidden=true;$('home').hidden=false}
+function route(){const h=location.hash.slice(1);h?wsOpen(h):home()}
+for(const id of ['wslist','wslist2'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)location.hash=b.dataset.w});
+$('wsback').addEventListener('click',()=>{location.hash='';home()});
+$('wscheck').addEventListener('click',wsCheck);
+$('wsreset').addEventListener('click',wsReset);
+$('wsans').addEventListener('click',()=>{const a=$('answers');a.hidden=!a.hidden;if(!a.hidden)a.scrollIntoView({behavior:'smooth'})});
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
